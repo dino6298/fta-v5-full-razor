@@ -1,0 +1,39 @@
+HUONG_DAN_DEPLOY_GITHUB_CLOUDFLARE_PAGES
+
+A. Upload GitHub
+1. Vào github.com
+2. New repository
+3. Đặt tên: fta-v5-full-razor
+4. Add file → Upload files
+5. Kéo thả:
+   - index.html
+   - package.json
+   - wrangler.toml
+   - folder functions
+   - README.txt
+6. Commit changes
+
+B. Deploy Cloudflare Pages
+1. Vào Cloudflare Dashboard
+2. Workers & Pages
+3. Create application
+4. Pages
+5. Connect to Git
+6. Chọn repo fta-v5-full-razor
+7. Build settings:
+   Framework preset: None
+   Build command: để trống
+   Build output directory: /
+8. Save and Deploy
+
+C. Test
+1. Mở domain Pages
+2. Bấm Check API
+3. Nếu OK, bấm Load Universe
+4. Bấm Engine v5 Signal
+5. Bấm Recheck 1m Real
+
+D. Lưu ý
+- Khi deploy bằng Pages, không cần dán Worker URL. Để trống vì frontend gọi same-origin /api/*.
+- Nếu bạn dùng Worker riêng, lúc đó mới dán Worker URL.
+- Mỗi lần sửa code trên GitHub, Cloudflare Pages sẽ tự deploy lại.
