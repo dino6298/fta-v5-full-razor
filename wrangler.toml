@@ -1,0 +1,10 @@
+name = "fta-v5-full-razor-pages"
+compatibility_date = "2026-05-21"
+pages_build_output_dir = "."
+
+# Optional KV for Cloud Sync:
+# 1) npx wrangler kv namespace create FTA_V5_SYNC
+# 2) Uncomment and replace id below
+# [[kv_namespaces]]
+# binding = "FTA_V5_SYNC"
+# id = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"

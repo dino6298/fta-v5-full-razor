@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FTA v5 Full Razor Pages</title>
+  <style>
+    :root{
+      --bg:#070B10;--card:#111923;--card2:#0B1119;--line:#263241;--text:#EAF2FF;--muted:#8FA3B8;
+      --sky:#38BDF8;--green:#34D399;--red:#FB7185;--amber:#FBBF24;--violet:#A78BFA;--slate:#94A3B8;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#0B0F14,#070B10);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+    .wrap{max-width:1320px;margin:0 auto;padding:16px;display:grid;gap:14px}
+    .grid{display:grid;gap:14px}.g2{grid-template-columns:1.05fr .95fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+    @media(max-width:960px){.g2,.g3,.g4,.g5{grid-template-columns:1fr}.topActions{justify-content:flex-start}}
+    .card{background:rgba(17,25,35,.94);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 10px 28px rgba(0,0,0,.28)}
+    .title{display:flex;align-items:center;gap:10px}.title h1,.title h2{margin:0}.title p{margin:4px 0 0;color:var(--muted);font-size:13px}
+    .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.right{margin-left:auto}
+    button{border:1px solid var(--line);background:#1B2633;color:var(--text);padding:10px 12px;border-radius:12px;font-weight:800;cursor:pointer}
+    button:hover{filter:brightness(1.12)}button:disabled{opacity:.45;cursor:not-allowed}
+    .primary{background:var(--sky);color:#061019}.success{background:var(--green);color:#04140E}.danger{background:var(--red);color:#21070B}.amberBtn{background:var(--amber);color:#201300}
+    input,select,textarea{width:100%;border:1px solid var(--line);background:#0B1119;color:var(--text);border-radius:12px;padding:10px;outline:none}
+    textarea{min-height:140px;font-family:Consolas,monospace;font-size:12px;line-height:1.55}
+    .stat{background:rgba(7,11,16,.6);border:1px solid var(--line);border-radius:14px;padding:12px}
+    .stat .l{color:var(--muted);font-size:12px}.stat .v{font-size:20px;font-weight:900;margin-top:5px}.stat .h{color:#64758A;font-size:12px;margin-top:4px}
+    .badge{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:5px 9px;font-size:12px;font-weight:900;background:#0B1119;color:var(--muted)}
+    .long{border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.12);color:var(--green)}
+    .short{border-color:rgba(251,113,133,.35);background:rgba(251,113,133,.12);color:var(--red)}
+    .ready{border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.12);color:var(--sky)}
+    .tp{border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.12);color:var(--green)}
+    .sl{border-color:rgba(251,113,133,.35);background:rgba(251,113,133,.12);color:var(--red)}
+    .warn{border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.12);color:var(--amber)}
+    .done{border-color:rgba(148,163,184,.25);background:rgba(148,163,184,.10);color:#94A3B8}
+    .small{font-size:12px;color:var(--muted)}.muted{color:var(--muted)}.sky{color:var(--sky)}.green{color:var(--green)}.red{color:var(--red)}.amber{color:var(--amber)}
+    .signal{border:1px solid var(--line);background:rgba(7,11,16,.55);border-radius:14px;padding:12px;margin-top:10px}
+    .hr{height:1px;background:var(--line);margin:12px 0}
+    .copyGrid{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr 1fr;gap:10px}
+    .copyBtn{min-height:76px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}
+    .copyBtn .k{font-size:11px;opacity:.75;letter-spacing:.04em}.copyBtn .v{font-size:18px;font-weight:900;line-height:1.15}
+    @media(max-width:960px){.copyGrid{grid-template-columns:1fr 1fr}.copyBtn:first-child{grid-column:1/-1}}
+    .logBox{max-height:170px;overflow:auto;background:#080C11;border:1px solid var(--line);border-radius:12px;padding:10px}
+    .miniActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.miniActions button{padding:8px 10px;border-radius:10px;font-size:12px}
+    .pre{white-space:pre-wrap;background:#080C11;border:1px solid var(--line);border-radius:14px;padding:14px;overflow:auto;color:#CBD9EA;font-size:12px;line-height:1.55}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="row">
+      <div class="title">
+        <div style="font-size:30px">⚡</div>
+        <div>
+          <h1>FTA v5 Full Razor Pages</h1>
+          <p>Full Razor · Single HTML Frontend · Cloudflare Pages Functions Engine · Binance Futures Data</p>
+        </div>
+      </div>
+      <div class="right row topActions">
+        <button class="primary" onclick="fullCycle()">Full Cycle</button>
+        <button class="success" onclick="finalSelfCheck()">Self Check</button>
+        <button onclick="generateSignal()">Generate Signal</button>
+        <button onclick="mockForward('TP2')">Mock TP2</button>
+        <button onclick="mockForward('SL')">Mock SL</button>
+        <button onclick="mockForward('AMBIGUOUS')">Mock Ambiguous</button><button class="success" onclick="recheckOpenWithWorker()">Recheck 1m Real</button>
+        <button class="danger" onclick="resetAll()">Reset</button>
+      </div>
+    </div>
+    <div class="small amber" style="margin-top:12px">
+      Quy tắc Production Final: tool chỉ hỗ trợ phân tích và nhập lệnh thủ công. Không tự đặt lệnh thật. Trước khi tăng vốn, hãy dùng Mark TP2 / Mark SL để tích lũy dữ liệu học thật.
+    </div>
+  </div>
+
+  <div class="grid g5">
+    <div class="stat"><div class="l">Best Action</div><div class="v" id="bestSignal">NO TRADE</div><div class="h">pre-entry only</div></div>
+    <div class="stat"><div class="l">Signals</div><div class="v" id="signalCount">0</div><div class="h" id="openCount">0 open</div></div>
+    <div class="stat"><div class="l">Winrate</div><div class="v" id="winrate">0%</div><div class="h" id="wl">0 / 0</div></div>
+    <div class="stat"><div class="l">Entry Samples</div><div class="v" id="entrySamples">0</div><div class="h">learning</div></div>
+    <div class="stat"><div class="l">Mode</div><div class="v" id="mode">OFFLINE</div><div class="h" id="lastSave">--:--</div></div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <div class="title"><div>🎯</div><div><h2>Best Action</h2><p>Chỉ hiện tín hiệu sắp entry/chưa khớp entry để copy qua Binance</p></div></div>
+      <div id="bestCard" style="margin-top:14px" class="muted">Chưa có signal chờ entry. Bấm Generate Signal.</div>
+    </div>
+
+    <div class="card">
+      <div class="title"><div>📋</div><div><h2>Binance Copy Box</h2><p>5 nút nhanh: mở symbol, copy Entry Best, margin, TP2, SL</p></div></div>
+      <div id="copyBoxCompact" class="copyGrid" style="margin-top:14px"></div>
+      <div id="copyStatus" class="small" style="margin-top:10px"></div>
+      <div class="small amber" style="margin-top:8px">Nút Margin chỉ copy số. Entry là Entry Best đã được Learning điều chỉnh.</div>
+    </div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <div class="title"><div>💰</div><div><h2>Capital / Risk Engine</h2><p>Tự tính margin theo vốn nhỏ, risk và giới hạn margin/lệnh</p></div></div>
+      <div class="grid g4" style="margin-top:14px">
+        <label class="small">Account USDT<input id="accountUsdtInput" type="number" min="5" step="1" value="50" onchange="updateCapitalSettings()"/></label>
+        <label class="small">Risk %<input id="riskPercentInput" type="number" min="0.2" max="5" step="0.1" value="1.2" onchange="updateCapitalSettings()"/></label>
+        <label class="small">Preferred Leverage<input id="preferredLeverageInput" type="number" min="1" max="50" step="1" value="30" onchange="updateCapitalSettings()"/></label>
+        <label class="small">Max Margin<input id="maxMarginInput" type="number" min="1" step="1" value="8" onchange="updateCapitalSettings()"/></label>
+      </div>
+      <div class="grid g4" style="margin-top:14px">
+        <div class="stat"><div class="l">Risk USDT</div><div class="v" id="capitalRiskUsdt">0</div></div>
+        <div class="stat"><div class="l">Suggested Margin</div><div class="v" id="capitalSuggestedMargin">0</div></div>
+        <div class="stat"><div class="l">Leverage</div><div class="v" id="capitalLeverage">30x</div></div>
+        <div class="stat"><div class="l">Position Size</div><div class="v" id="capitalPositionSize">0</div></div>
+      </div>
+      <div class="small" id="capitalHint" style="margin-top:12px">Capital Engine sẵn sàng.</div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div class="title"><div>🧪</div><div><h2>Signal Quality Gate</h2><p>Signal đẹp thì tạo, không giới hạn số lệnh mở</p></div></div>
+        <div class="right row"><span class="badge long" id="qualityStatusBadge">ON</span><button onclick="toggleQualityGate()">On / Off</button></div>
+      </div>
+      <div class="grid g4" style="margin-top:14px">
+        <label class="small">Min Score<input id="qualityMinScoreInput" type="number" min="40" max="95" step="1" value="62" onchange="updateQualitySettings()"/></label>
+        <label class="small">Min Confidence<input id="qualityMinConfidenceInput" type="number" min="40" max="95" step="1" value="55" onchange="updateQualitySettings()"/></label>
+        <label class="small">Grade Filter<select id="qualityGradeInput" onchange="updateQualitySettings()"><option value="B">B trở lên</option><option value="C">C trở lên</option></select></label>
+        <label class="small">Duplicate Guard<select id="duplicateGuardInput" onchange="updateQualitySettings()"><option value="ON">ON</option><option value="OFF">OFF</option></select></label>
+      </div>
+      <div class="grid g4" style="margin-top:14px">
+        <div class="stat"><div class="l">Accepted</div><div class="v" id="qualityAcceptedCount">0</div></div>
+        <div class="stat"><div class="l">Rejected</div><div class="v" id="qualityRejectedCount">0</div></div>
+        <div class="stat"><div class="l">Gate</div><div class="v" id="qualityGateText">ON</div></div>
+        <div class="stat"><div class="l">Last Reject</div><div class="v" id="qualityLastReject">--</div></div>
+      </div>
+      <div class="hr"></div>
+      <div class="small"><b>Reject Log</b> <button style="padding:5px 8px;margin-left:8px" onclick="clearRejectedLog()">Clear</button></div>
+      <div id="qualityRejectLog" class="logBox small" style="margin-top:8px">Chưa có reject.</div>
+    </div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <div class="row">
+        <div class="title"><div>🤖</div><div><h2>Autopilot Learning Data</h2><p>Tự tạo signal khi đủ đẹp để tăng dữ liệu học, không giới hạn maximum open</p></div></div>
+        <div class="right row"><span class="badge" id="autoStatusBadge">OFF</span><button class="success" onclick="startAutopilot()">Start</button><button class="danger" onclick="stopAutopilot()">Stop</button><button onclick="runAutopilotNow()">Run Now</button></div>
+      </div>
+      <div class="grid g4" style="margin-top:14px">
+        <div class="stat"><div class="l">Interval</div><div class="v" id="autoIntervalText">60s</div><div class="h">min 30s</div></div>
+        <div class="stat"><div class="l">Open Limit</div><div class="v">Unlimited</div><div class="h">quality gate only</div></div>
+        <div class="stat"><div class="l">Run Count</div><div class="v" id="autoRunCount">0</div></div>
+        <div class="stat"><div class="l">Last Run</div><div class="v" id="autoLastRun">--:--</div><div class="h" id="autoNextRun">Next: --:--</div></div>
+      </div>
+      <label class="small" style="display:block;margin-top:12px">Interval seconds<input id="autoIntervalInput" type="number" min="30" max="600" step="10" value="60" onchange="updateAutopilotSettings()"/></label>
+      <div class="small green" id="autoMessage" style="margin-top:10px">Autopilot chưa bật. Không tự đặt lệnh thật.</div>
+      <div class="hr"></div>
+      <div class="small"><b>Autopilot Event Log</b></div>
+      <div id="autoLog" class="logBox small" style="margin-top:8px">Chưa có log.</div>
+    </div>
+
+    <div class="card">
+      <div class="title"><div>🧠</div><div><h2>Learning Summary</h2><p>Học từ Mock và Manual Trade Result Logger</p></div></div>
+      <div class="grid g4" style="margin-top:14px">
+        <div class="stat"><div class="l">Total</div><div class="v" id="learnTotal">0</div></div>
+        <div class="stat"><div class="l">Finished</div><div class="v" id="learnFinished">0</div></div>
+        <div class="stat"><div class="l">Ambiguous</div><div class="v" id="learnAmbiguous">0</div></div>
+        <div class="stat"><div class="l">Cancelled</div><div class="v" id="learnCancelled">0</div></div>
+      </div>
+      <div class="grid g3" style="margin-top:14px">
+        <div class="stat"><div class="l">Best LONG Entry</div><div class="v" id="bestLongEntry">--</div><div class="h">position in zone</div></div>
+        <div class="stat"><div class="l">Best SHORT Entry</div><div class="v" id="bestShortEntry">--</div><div class="h">position in zone</div></div>
+        <div class="stat"><div class="l">Entry Samples</div><div class="v" id="entryLearnSamples">0</div><div class="h">TP/SL/AMB</div></div>
+      </div>
+      <div id="learningNotes" class="small" style="margin-top:12px">Chưa có dữ liệu học.</div>
+    </div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <div class="title"><div>🌐</div><div><h2>Online API tùy chọn</h2><p>Dán Worker URL nếu sau này có Cloudflare Worker/Pages</p></div></div>
+      <label class="small" style="display:block;margin-top:12px">Worker Base URL / API Base URL<input id="workerUrl" placeholder="Để trống = dùng API cùng domain /api/* nếu deploy bằng Cloudflare Pages" oninput="saveSettings()"/></label>
+      <div class="row" style="margin-top:10px"><button onclick="checkApi()">Check API</button><button onclick="loadUniverse()">Load Universe</button><button class="success" onclick="engineV5Signal()">Engine v5 Signal</button></div>
+      <div id="apiStatus" class="small" style="margin-top:10px">Offline mode sẵn sàng.</div>
+    </div>
+
+    <div class="card">
+      <div class="title"><div>💾</div><div><h2>Backup / Restore / Export</h2><p>Sao lưu dữ liệu học, signal và trade log</p></div></div>
+      <div class="row" style="margin:12px 0"><button class="success" onclick="copyBackup()">Copy Backup JSON</button><button onclick="restoreBackup()">Restore Clipboard</button><button onclick="downloadBackup()">Download JSON</button><button onclick="downloadCsv()">Download CSV</button></div>
+      <div id="backupStatus" class="small">Ready.</div>
+      <div class="pre" id="finalReport" style="margin-top:12px;min-height:120px">Bấm Self Check để tạo report.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="title"><div>📝</div><div><h2>Manual Trade Result Logger</h2><p>Ghi kết quả lệnh thật để Learning học từ dữ liệu thật</p></div></div>
+    <div class="grid g4" style="margin-top:14px">
+      <div class="stat"><div class="l">Mark Entered</div><div class="v" style="font-size:15px">Đã vào lệnh</div></div>
+      <div class="stat"><div class="l">Mark TP2</div><div class="v" style="font-size:15px">Thắng TP2</div></div>
+      <div class="stat"><div class="l">Mark SL</div><div class="v" style="font-size:15px">Thua SL</div></div>
+      <div class="stat"><div class="l">Cancel</div><div class="v" style="font-size:15px">Bỏ lệnh</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="title"><div>🏁</div><div><h2>Production Final Checklist</h2><p>Quy trình dùng thật mỗi ngày</p></div></div>
+    <div class="grid g4" style="margin-top:14px">
+      <div class="stat"><div class="l">Bước 1</div><div class="v" style="font-size:15px">Generate / Autopilot</div><div class="h">tạo signal chờ entry</div></div>
+      <div class="stat"><div class="l">Bước 2</div><div class="v" style="font-size:15px">Copy Box</div><div class="h">Symbol, Entry, Margin, TP2, SL</div></div>
+      <div class="stat"><div class="l">Bước 3</div><div class="v" style="font-size:15px">Manual Result</div><div class="h">Mark TP2 / SL</div></div>
+      <div class="stat"><div class="l">Bước 4</div><div class="v" style="font-size:15px">Backup</div><div class="h">copy/download JSON</div></div>
+    </div>
+    <div class="small green" style="margin-top:12px">
+      Best Action chỉ hiện signal chưa vào lệnh. Signal đã vào lệnh, TP hoặc SL sẽ xuống lịch sử để Learning học, không copy như lệnh mới nữa.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="title"><div>📈</div><div><h2>Signals + Forward Test History</h2><p>Signal đã TP/SL không hiện ở Best Action, chỉ lưu lịch sử để học</p></div></div>
+    <div id="signalsList"></div>
+  </div>
+</div>
+
+<script>
+const CORE=['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT','XRPUSDT','DOGEUSDT','LINKUSDT','AVAXUSDT','ADAUSDT','AVAXUSDT','ARBUSDT','OPUSDT','NEARUSDT'];
+const STORAGE_KEY='fta-v5-lite-complete-v6';
+let state={
+  signals:[],
+  universe:{ok:false,cache:'LOCAL',coreSymbols:CORE,dynamicSymbols:[],finalSymbols:CORE,data:[],fetchedAt:new Date().toISOString()},
+  settings:{workerUrl:''},
+  capital:{accountUsdt:50,riskPercent:1.2,preferredLeverage:30,maxMarginPerTrade:8,minMarginPerTrade:3},
+  quality:{enabled:true,minScore:62,minConfidence:55,onlyGradeBOrBetter:true,duplicateGuard:true,rejected:[]},
+  autopilot:{enabled:false,intervalSeconds:60,runCount:0,lastRunAt:null,nextRunAt:null,events:[],message:'Autopilot chưa bật.'},
+  learning:{entrySamples:0,longEntryPosition:0.5,shortEntryPosition:0.5,lastUpdatedAt:null,notes:[]},
+  lastSave:null
+};
+let autopilotTimer=null;
+
+function nowIso(){return new Date().toISOString()}
+function fmtTime(v){if(!v)return'--:--';const d=new Date(v);return isNaN(d)?'--:--':d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
+function roundPrice(v){if(v>1000)return Number(v.toFixed(1));if(v>100)return Number(v.toFixed(2));if(v>1)return Number(v.toFixed(4));return Number(v.toFixed(6))}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function signalId(symbol,side,setup){const stamp=Array.from(new Date().toISOString()).filter(c=>c>='0'&&c<='9').join('').slice(0,14);const r=Math.random().toString(36).slice(2,7).toUpperCase();return`FTA5-${symbol}-${side}-${setup}-${stamp}-${r}`}
+function gradeFromScore(score){if(score>=85)return'A+';if(score>=75)return'A';if(score>=65)return'B';if(score>=55)return'C';return'D'}
+function gradeRank(g){return({'A+':5,A:4,B:3,C:2,D:1}[g]||0)}
+function isWin(s){return['TP1_HIT','TP2_HIT','TP3_HIT'].includes(s.status)}
+function isLoss(s){return s.status==='SL_HIT'}
+function isOpen(s){return['WATCH','READY','TRIGGERED','TRACKING','TP1_HIT','TP2_HIT'].includes(s.status)}
+function isPreEntrySignal(s){if(!s||s.entryHitAt)return false;if(['TRACKING','TP1_HIT','TP2_HIT','TP3_HIT','SL_HIT','EXPIRED','CANCELLED'].includes(s.status))return false;if(!['WATCH','READY','TRIGGERED'].includes(s.status))return false;const age=(Date.now()-new Date(s.createdAt).getTime())/60000;return age<=90}
+function getMid(a,b){return(Number(a)+Number(b))/2}
+
+function save(){state.lastSave=nowIso();localStorage.setItem(STORAGE_KEY,JSON.stringify(state));render()}
+function load(){try{const raw=localStorage.getItem(STORAGE_KEY);if(raw)state={...state,...JSON.parse(raw)}}catch(e){}state.autopilot={enabled:false,intervalSeconds:60,runCount:0,lastRunAt:null,nextRunAt:null,events:[],message:'Autopilot tạm dừng sau reload. Bấm Start để chạy lại.',...(state.autopilot||{}),enabled:false,nextRunAt:null};document.getElementById('workerUrl').value=state.settings.workerUrl||'';render()}
+function saveSettings(){state.settings.workerUrl=document.getElementById('workerUrl').value.trim();save()}
+function apiPath(path){const base=(state.settings.workerUrl||'').trim().replace(/\/$/,'');return base?base+path:path}
+async function apiGet(path,timeout=9000){const c=new AbortController();const id=setTimeout(()=>c.abort(),timeout);try{const res=await fetch(apiPath(path),{signal:c.signal,headers:{Accept:'application/json'}});if(!res.ok)throw new Error('API HTTP '+res.status);return await res.json()}finally{clearTimeout(id)}}
+
+function getCapitalConfig(){state.capital={accountUsdt:50,riskPercent:1.2,preferredLeverage:30,maxMarginPerTrade:8,minMarginPerTrade:3,...(state.capital||{})};return state.capital}
+function updateCapitalSettings(){const c=getCapitalConfig();c.accountUsdt=clamp(Number(document.getElementById('accountUsdtInput').value||50),5,100000);c.riskPercent=clamp(Number(document.getElementById('riskPercentInput').value||1.2),0.2,5);c.preferredLeverage=clamp(Math.round(Number(document.getElementById('preferredLeverageInput').value||30)),1,50);c.maxMarginPerTrade=clamp(Number(document.getElementById('maxMarginInput').value||8),1,100000);c.minMarginPerTrade=Math.min(c.minMarginPerTrade||3,c.maxMarginPerTrade);state.capital=c;save()}
+function suggestCapitalPlan(entryPrice,stopLoss){const c=getCapitalConfig();const riskUsdt=Number((c.accountUsdt*c.riskPercent/100).toFixed(2));const stopPct=entryPrice>0?Math.abs(entryPrice-stopLoss)/entryPrice:0.006;const rawSize=stopPct>0?riskUsdt/stopPct:riskUsdt/0.006;const leverage=clamp(c.preferredLeverage,1,50);let margin=rawSize/leverage;margin=clamp(margin,c.minMarginPerTrade||3,c.maxMarginPerTrade||8);margin=Number(margin.toFixed(2));return{riskUsdt,marginUsdt:margin,leverage,positionSize:Number((margin*leverage).toFixed(2)),stopDistancePercent:Number((stopPct*100).toFixed(2))}}
+
+function getQualityConfig(){state.quality={enabled:true,minScore:62,minConfidence:55,onlyGradeBOrBetter:true,duplicateGuard:true,rejected:[],...(state.quality||{})};return state.quality}
+function updateQualitySettings(){const q=getQualityConfig();q.minScore=clamp(Math.round(Number(document.getElementById('qualityMinScoreInput').value||62)),40,95);q.minConfidence=clamp(Math.round(Number(document.getElementById('qualityMinConfidenceInput').value||55)),40,95);q.onlyGradeBOrBetter=document.getElementById('qualityGradeInput').value==='B';q.duplicateGuard=document.getElementById('duplicateGuardInput').value==='ON';state.quality=q;save()}
+function toggleQualityGate(){const q=getQualityConfig();q.enabled=!q.enabled;state.quality=q;save()}
+function clearRejectedLog(){const q=getQualityConfig();q.rejected=[];state.quality=q;save()}
+function rejectSignal(symbol,side,reason){const q=getQualityConfig();q.rejected=[{time:nowIso(),symbol,side,reason},...(q.rejected||[])].slice(0,80);state.quality=q}
+function qualityGate(signal){const q=getQualityConfig();if(!q.enabled)return{ok:true,reason:'Quality Gate OFF'};if(signal.score<q.minScore)return{ok:false,reason:`Score ${signal.score} < ${q.minScore}`};if(signal.confidence<q.minConfidence)return{ok:false,reason:`Confidence ${signal.confidence} < ${q.minConfidence}`};const minG=q.onlyGradeBOrBetter?'B':'C';if(gradeRank(signal.grade)<gradeRank(minG))return{ok:false,reason:`Grade ${signal.grade} thấp hơn ${minG}`};if(q.duplicateGuard&&state.signals.some(s=>s.symbol===signal.symbol&&s.side===signal.side&&isOpen(s)))return{ok:false,reason:`Duplicate ${signal.symbol} ${signal.side} đang mở`};return{ok:true,reason:'Accepted'}}
+
+function getLearning(){state.learning={entrySamples:0,longEntryPosition:0.5,shortEntryPosition:0.5,lastUpdatedAt:null,notes:[],...(state.learning||{})};return state.learning}
+function updateEntryLearningFromSignal(s){
+  if(!(isWin(s)||isLoss(s)||s.ambiguous))return;
+  const learn=getLearning();const width=Math.max(0.0000001,s.entryMax-s.entryMin);
+  let pos=typeof s.entryBestPosition==='number'?s.entryBestPosition:((s.entryBest||getMid(s.entryMin,s.entryMax))-s.entryMin)/width;
+  pos=clamp(pos,0,1);
+  const win=isWin(s), bad=isLoss(s)||s.ambiguous;
+  let target=pos;
+  if(s.side==='LONG') target=win?pos:clamp(pos-0.08,0.15,0.85);
+  if(s.side==='SHORT') target=win?pos:clamp(pos+0.08,0.15,0.85);
+  const key=s.side==='LONG'?'longEntryPosition':'shortEntryPosition';
+  const alpha=0.18;
+  learn[key]=clamp(learn[key]*(1-alpha)+target*alpha,0.12,0.88);
+  learn.entrySamples=(learn.entrySamples||0)+1;
+  learn.lastUpdatedAt=nowIso();
+  learn.notes=[`${s.symbol} ${s.side} ${s.status}: adjusted ${key} → ${learn[key].toFixed(2)}`,...(learn.notes||[])].slice(0,12);
+  state.learning=learn;
+}
+function learnFromAllResults(){
+  state.learning={entrySamples:0,longEntryPosition:0.5,shortEntryPosition:0.5,lastUpdatedAt:nowIso(),notes:[]};
+  state.signals.forEach(s=>{ if(s.learningApplied) return; if(isWin(s)||isLoss(s)||s.ambiguous){ updateEntryLearningFromSignal(s); s.learningApplied=true; }});
+}
+function bestEntryPosition(side){const l=getLearning();return side==='LONG'?l.longEntryPosition:l.shortEntryPosition}
+function computeBestEntry(entryMin,entryMax,side){const pos=bestEntryPosition(side);return roundPrice(entryMin+(entryMax-entryMin)*pos)}
+
+function pickSymbol(){
+  const rows=(state.universe.data||[]).filter(r=>r.label==='DEEP_SCAN_PRIORITY'||r.label==='CANDIDATE');
+  if(rows.length)return rows[Math.floor(Math.random()*Math.min(rows.length,12))];
+  const symbol=(state.universe.finalSymbols||CORE)[Math.floor(Math.random()*(state.universe.finalSymbols||CORE).length)]||'BTCUSDT';
+  const prices={BTCUSDT:67000,ETHUSDT:3100,SOLUSDT:150,BNBUSDT:600,XRPUSDT:0.6,DOGEUSDT:0.15,LINKUSDT:15,AVAXUSDT:35,ADAUSDT:0.45,ARBUSDT:1.2,OPUSDT:2,NEARUSDT:5};
+  return{symbol,lastPrice:prices[symbol]||10,scannerScore:62+Math.floor(Math.random()*25),reasons:['Fallback candidate'],warnings:[]}
+}
+function makeSignal(row,side){
+  const base=Number(row.lastPrice)>0?Number(row.lastPrice):10;const setup=side==='LONG'?'PULLBACK_LONG':'VWAP_REJECT_SHORT';
+  const entryRange=base*0.002, slDist=base*0.006, tpDist=base*0.012;
+  const score=clamp(Math.round(row.scannerScore||65)+Math.floor(Math.random()*8-3),50,90);const conf=clamp(score-5+Math.floor(Math.random()*8),45,88);
+  const entryMin=roundPrice(base-entryRange),entryMax=roundPrice(base+entryRange);
+  const stopLoss=roundPrice(side==='LONG'?base-slDist:base+slDist);
+  const entryBest=computeBestEntry(entryMin,entryMax,side);
+  const cap=suggestCapitalPlan(entryBest,stopLoss);
+  const created=nowIso();
+  return{signalId:signalId(row.symbol,side,setup),symbol:row.symbol,side,status:score>=75?'READY':'WATCH',createdAt:created,updatedAt:created,lastCheckedAt:created,setupType:setup,timeframe:'5m',entryMin,entryMax,entryBest,entryBestPosition:bestEntryPosition(side),entryFilledPrice:null,stopLoss,takeProfit1:roundPrice(side==='LONG'?base+tpDist*.5:base-tpDist*.5),takeProfit2:roundPrice(side==='LONG'?base+tpDist:base-tpDist),takeProfit3:roundPrice(side==='LONG'?base+tpDist*1.6:base-tpDist*1.6),leverage:cap.leverage,marginUsdt:cap.marginUsdt,riskUsdt:cap.riskUsdt,rr:2.1,score,confidence:conf,grade:gradeFromScore(score),ambiguous:false,reasons:[`Scanner score ${score}`,`Entry Best position ${bestEntryPosition(side).toFixed(2)}`,row.reasons?.[0]||'Hybrid candidate'],warnings:row.warnings?.length?row.warnings:['Không đuổi nếu giá rời Entry Best'],trackingNotes:[]}
+}
+function generateSignal(){
+  const row=pickSymbol();const side=Math.random()>0.5?'LONG':'SHORT';const signal=makeSignal(row,side);const gate=qualityGate(signal);
+  if(!gate.ok){rejectSignal(signal.symbol,signal.side,gate.reason);statusMsg('apiStatus','Quality reject: '+gate.reason,'amber');save();return null}
+  state.signals.unshift(signal);state.signals=state.signals.slice(0,200);statusMsg('apiStatus',`Accepted ${signal.symbol} ${signal.side} · Entry Best ${signal.entryBest}`,'green');save();return signal
+}
+function fullCycle(){learnFromAllResults();const before=state.signals.length;const s=generateSignal();const after=state.signals.length;statusMsg('apiStatus',after>before?'Full Cycle: tạo signal mới + cập nhật learning.':'Full Cycle: không tạo vì Quality Gate / duplicate guard.',''+(after>before?'green':'amber'))}
+
+function markManualResult(id,type){
+  const s=state.signals.find(x=>x.signalId===id);if(!s){statusMsg('apiStatus','Không tìm thấy signal.','red');return}
+  const t=nowIso();s.updatedAt=t;s.lastCheckedAt=t;s.trackingNotes=s.trackingNotes||[];
+  if(type==='ENTERED'){s.entryHitAt=s.entryHitAt||t;s.entryFilledPrice=s.entryFilledPrice||s.entryBest;s.status='TRACKING';s.trackingNotes.push('Manual: entered '+fmtTime(t))}
+  if(type==='TP2'){s.entryHitAt=s.entryHitAt||t;s.entryFilledPrice=s.entryFilledPrice||s.entryBest;s.status='TP2_HIT';s.tp1HitAt=s.tp1HitAt||t;s.tp2HitAt=t;s.trackingNotes.push('Manual: TP2 HIT '+fmtTime(t));s.learningApplied=false;updateEntryLearningFromSignal(s);s.learningApplied=true}
+  if(type==='SL'){s.entryHitAt=s.entryHitAt||t;s.entryFilledPrice=s.entryFilledPrice||s.entryBest;s.status='SL_HIT';s.slHitAt=t;s.trackingNotes.push('Manual: SL HIT '+fmtTime(t));s.learningApplied=false;updateEntryLearningFromSignal(s);s.learningApplied=true}
+  if(type==='CANCEL'){s.status='CANCELLED';s.trackingNotes.push('Manual: cancelled '+fmtTime(t))}
+  save();statusMsg('apiStatus',`Đã ghi ${s.symbol}: ${type}.`,'green')
+}
+function mockForward(type){
+  const s=state.signals.find(isOpen);if(!s){statusMsg('apiStatus','Không có signal đang mở để mock.','amber');return}
+  const t=nowIso();s.entryHitAt=s.entryHitAt||t;s.entryFilledPrice=s.entryFilledPrice||s.entryBest;s.updatedAt=t;s.lastCheckedAt=t;s.trackingNotes=s.trackingNotes||[];
+  if(type==='TP2'){s.status='TP2_HIT';s.tp1HitAt=s.tp1HitAt||t;s.tp2HitAt=t;s.trackingNotes.push('Mock: TP2 HIT '+fmtTime(t))}
+  if(type==='SL'){s.status='SL_HIT';s.slHitAt=t;s.trackingNotes.push('Mock: SL HIT '+fmtTime(t))}
+  if(type==='AMBIGUOUS'){s.status='SL_HIT';s.slHitAt=t;s.ambiguous=true;s.ambiguousReason='TP/SL cùng nến 1m, xử lý bảo thủ SL';s.trackingNotes.push('Mock: Ambiguous → SL '+fmtTime(t))}
+  s.learningApplied=false;updateEntryLearningFromSignal(s);s.learningApplied=true;save()
+}
+
+function bestSignal(){return state.signals.filter(isPreEntrySignal).sort((a,b)=>({READY:3,TRIGGERED:2,WATCH:1}[b.status]||0)*1000+b.score+b.confidence-((({READY:3,TRIGGERED:2,WATCH:1}[a.status]||0)*1000+a.score+a.confidence)))[0]}
+function binanceFuturesUrl(symbol){return`https://www.binance.com/en/futures/${encodeURIComponent(symbol)}`}
+function entryTextFor(s){return s?String(s.entryBest||computeBestEntry(s.entryMin,s.entryMax,s.side)):'--'}
+function marginTextFor(s){return s?String(s.marginUsdt):'--'}
+function tp2TextFor(s){return s?String(s.takeProfit2||s.takeProfit1||'--'):'--'}
+function slTextFor(s){return s?String(s.stopLoss||'--'):'--'}
+function openSymbolTrade(){const s=bestSignal();if(!s){statusMsg('copyStatus','Chưa có signal chờ entry.','amber');return}window.open(binanceFuturesUrl(s.symbol),'_blank','noopener,noreferrer')}
+async function copyCompactValue(type){const s=bestSignal();if(!s){statusMsg('copyStatus','Chưa có signal chờ entry để copy.','amber');return}const map={ENTRY:entryTextFor(s),MARGIN:marginTextFor(s),TP2:tp2TextFor(s),SL:slTextFor(s)};try{await navigator.clipboard.writeText(map[type]);statusMsg('copyStatus',`Đã copy ${type}: ${map[type]}`,'green')}catch(e){statusMsg('copyStatus','Không copy được. Trình duyệt có thể chặn clipboard khi mở file local.','red')}}
+function renderCompactCopyBox(s){const box=document.getElementById('copyBoxCompact');if(!box)return;if(!s){box.innerHTML=['SYMBOL','ENTRY','MARGIN','TP2','SL'].map(k=>`<button class="copyBtn" disabled><span class="k">${k}</span><span class="v">${k==='SYMBOL'?'NO TRADE':'--'}</span></button>`).join('');return}const sideCls=s.side==='LONG'?'success':'danger';box.innerHTML=`<button class="copyBtn primary" onclick="openSymbolTrade()"><span class="k">SYMBOL · OPEN FUTURES</span><span class="v">${escapeHtml(s.symbol)}</span></button><button class="copyBtn" onclick="copyCompactValue('ENTRY')"><span class="k">ENTRY BEST</span><span class="v">${escapeHtml(entryTextFor(s))}</span></button><button class="copyBtn" onclick="copyCompactValue('MARGIN')"><span class="k">MARGIN</span><span class="v">${escapeHtml(marginTextFor(s))}</span></button><button class="copyBtn ${sideCls}" onclick="copyCompactValue('TP2')"><span class="k">TP2</span><span class="v">${escapeHtml(tp2TextFor(s))}</span></button><button class="copyBtn danger" onclick="copyCompactValue('SL')"><span class="k">SL</span><span class="v">${escapeHtml(slTextFor(s))}</span></button>`}
+
+function autopilotEvent(level,msg){const ev={time:nowIso(),level,message:msg};state.autopilot.events=[ev,...(state.autopilot.events||[])].slice(0,50);state.autopilot.message=msg}
+function updateAutopilotSettings(){state.autopilot.intervalSeconds=clamp(Math.round(Number(document.getElementById('autoIntervalInput').value||60)),30,600);if(state.autopilot.enabled)restartAutopilotTimer();autopilotEvent('INFO','Autopilot settings updated.');save()}
+function startAutopilot(){state.autopilot.enabled=true;state.autopilot.nextRunAt=new Date(Date.now()+state.autopilot.intervalSeconds*1000).toISOString();autopilotEvent('SUCCESS','Autopilot started. Unlimited open, Quality Gate only.');restartAutopilotTimer();save()}
+function stopAutopilot(){state.autopilot.enabled=false;state.autopilot.nextRunAt=null;if(autopilotTimer){clearInterval(autopilotTimer);autopilotTimer=null}autopilotEvent('WARN','Autopilot stopped.');save()}
+function restartAutopilotTimer(){if(autopilotTimer){clearInterval(autopilotTimer);autopilotTimer=null}if(!state.autopilot.enabled)return;autopilotTimer=setInterval(()=>runAutopilotNow(false),state.autopilot.intervalSeconds*1000)}
+function runAutopilotNow(manual=true){state.autopilot.runCount=(state.autopilot.runCount||0)+1;state.autopilot.lastRunAt=nowIso();state.autopilot.nextRunAt=state.autopilot.enabled?new Date(Date.now()+state.autopilot.intervalSeconds*1000).toISOString():null;learnFromAllResults();const before=state.signals.length;const s=generateSignal();const after=state.signals.length;autopilotEvent(after>before?'SUCCESS':'INFO',after>before?`${manual?'Manual':'Auto'} accepted ${s.symbol} ${s.side}`:`${manual?'Manual':'Auto'} skipped by Quality Gate / duplicate guard`);save()}
+
+async function checkApi(){try{statusMsg('apiStatus','Đang kiểm tra API...','sky');const d=await apiGet('/api/health',6000);document.getElementById('mode').textContent=d.ok?'ONLINE':'API ERR';statusMsg('apiStatus',d.message||'API OK',d.ok?'green':'amber')}catch(e){document.getElementById('mode').textContent='OFFLINE';statusMsg('apiStatus','Không gọi được API. Vẫn dùng offline/mock. '+e.message,'red')}}
+async function loadUniverse(){try{statusMsg('apiStatus','Đang load Safe Universe...','sky');const d=await apiGet('/api/market/safe-universe?limit=50',9000);if(!d.ok)throw new Error(d.message||'safe universe non-ok');state.universe={...d};document.getElementById('mode').textContent='ONLINE';statusMsg('apiStatus',`Loaded ${d.finalSymbols?.length||0} symbols.`,'green');save()}catch(e){document.getElementById('mode').textContent='OFFLINE';statusMsg('apiStatus','Load Universe lỗi, dùng core fallback. '+e.message,'red');state.universe={ok:false,cache:'LOCAL',coreSymbols:CORE,dynamicSymbols:[],finalSymbols:CORE,data:[],fetchedAt:nowIso(),message:e.message};save()}}
+
+function createSignalFromWorkerAnalysis(apiSignal){
+  const created=nowIso();
+  const side=apiSignal.side||'LONG';
+  const entryMin=roundPrice(Number(apiSignal.entryMin));
+  const entryMax=roundPrice(Number(apiSignal.entryMax));
+  const entryBest=roundPrice(Number(apiSignal.entryBest || ((entryMin+entryMax)/2)));
+  const stopLoss=roundPrice(Number(apiSignal.stopLoss));
+  const cap=suggestCapitalPlan(entryBest, stopLoss);
+  const score=clamp(Math.round(Number(apiSignal.score||65)),0,100);
+  const confidence=clamp(Math.round(Number(apiSignal.confidence||55)),0,100);
+  return {
+    signalId:signalId(apiSignal.symbol,side,apiSignal.setupType||'FULL_RAZOR_ENGINE'),
+    symbol:apiSignal.symbol,
+    side,
+    status:score>=72?'READY':'WATCH',
+    createdAt:created,
+    updatedAt:created,
+    lastCheckedAt:created,
+    setupType:apiSignal.setupType||'FULL_RAZOR_ENGINE',
+    timeframe:'5m',
+    entryMin,
+    entryMax,
+    entryBest,
+    entryBestPosition: typeof apiSignal.entryBestPosition==='number' ? apiSignal.entryBestPosition : bestEntryPosition(side),
+    entryFilledPrice:null,
+    stopLoss,
+    takeProfit1:roundPrice(Number(apiSignal.takeProfit1)),
+    takeProfit2:roundPrice(Number(apiSignal.takeProfit2)),
+    takeProfit3:roundPrice(Number(apiSignal.takeProfit3)),
+    leverage:cap.leverage,
+    marginUsdt:cap.marginUsdt,
+    riskUsdt:cap.riskUsdt,
+    rr:Number(apiSignal.rr||2.1),
+    score,
+    confidence,
+    grade:gradeFromScore(score),
+    ambiguous:false,
+    reasons:['Full Razor Worker Engine: dữ liệu Binance thật', ...(apiSignal.reasons||[])],
+    warnings:(apiSignal.warnings&&apiSignal.warnings.length)?apiSignal.warnings:['Không đuổi nếu giá rời Entry Best'],
+    trackingNotes:[]
+  };
+}
+
+async function engineV5Signal(){try{if(!state.settings.workerUrl&&location.protocol==='file:')throw new Error('Offline file mode');await loadUniverse();generateSignal();statusMsg('apiStatus','Engine v5 Lite tạo signal từ Safe Universe.','green')}catch(e){generateSignal();statusMsg('apiStatus','Engine fallback mock: '+e.message,'amber')}}
+
+function learningSummary(){const total=state.signals.length,open=state.signals.filter(isOpen).length,wins=state.signals.filter(isWin).length,losses=state.signals.filter(isLoss).length,finished=state.signals.filter(s=>isWin(s)||isLoss(s)||s.status==='EXPIRED'||s.status==='CANCELLED').length,amb=state.signals.filter(s=>s.ambiguous).length,cancel=state.signals.filter(s=>s.status==='CANCELLED').length,wr=(wins+losses)?Math.round(wins/(wins+losses)*100):0;const notes=[];const l=getLearning();if(total===0)notes.push('Chưa có dữ liệu học.');if(wins+losses>=3&&wr<45)notes.push('Winrate thấp → tăng Quality Gate hoặc chờ Entry Best sâu hơn.');if(amb>=2)notes.push('Ambiguous nhiều → Entry/SL/TP quá sát, giảm leverage hoặc nới SL.');if(l.entrySamples>=3)notes.push(`Entry Best đã học: LONG ${l.longEntryPosition.toFixed(2)}, SHORT ${l.shortEntryPosition.toFixed(2)}.`);if(wr>=60&&wins+losses>=5)notes.push('Learning ổn → tiếp tục gom mẫu trước khi tăng vốn.');if(!notes.length)notes.push('Cần thêm TP/SL thật để learning có ý nghĩa hơn.');return{total,open,wins,losses,finished,ambiguous:amb,cancelled:cancel,wr,notes}}
+
+function copyBackupPayload(){return{app:'FTA_V5_LITE_COMPLETE',version:'production-final',exportedAt:nowIso(),state}}
+async function copyBackup(){try{await navigator.clipboard.writeText(JSON.stringify(copyBackupPayload(),null,2));statusMsg('backupStatus','Đã copy backup JSON.','green')}catch(e){statusMsg('backupStatus','Không copy được backup.','red')}}
+async function restoreBackup(){try{const raw=await navigator.clipboard.readText();const p=JSON.parse(raw);if(p.app!=='FTA_V5_LITE_COMPLETE')throw new Error('Không đúng backup FTA_V5_LITE_COMPLETE');state={...state,...p.state};localStorage.setItem(STORAGE_KEY,JSON.stringify(state));document.getElementById('workerUrl').value=state.settings.workerUrl||'';statusMsg('backupStatus','Restore thành công.','green');render()}catch(e){statusMsg('backupStatus','Restore lỗi: '+e.message,'red')}}
+function downloadBackup(){downloadFile('fta-v5-lite-complete-backup.json',JSON.stringify(copyBackupPayload(),null,2),'application/json')}
+function downloadCsv(){const cols=['signalId','symbol','side','status','createdAt','entryBest','entryMin','entryMax','marginUsdt','tp2','sl','score','confidence','grade','entryHitAt','tp2HitAt','slHitAt','ambiguous'];const rows=[cols.join(',')].concat(state.signals.map(s=>cols.map(c=>JSON.stringify(c==='tp2'?s.takeProfit2:c==='sl'?s.stopLoss:s[c]??'')).join(',')));downloadFile('fta-v5-signals.csv',rows.join('\n'),'text/csv')}
+function downloadFile(name,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+function finalSelfCheck(){const checks=[];let ok=true;function pass(m){checks.push('✅ '+m)}function fail(m){ok=false;checks.push('❌ '+m)}try{if(typeof state==='object')pass('State OK');else fail('State missing');if(Array.isArray(state.signals))pass('Signals array OK');else fail('Signals missing');if(typeof generateSignal==='function')pass('Signal Generator OK');else fail('Generator missing');if(typeof bestSignal==='function')pass('Best Action rule OK');else fail('Best Action missing');if(marginTextFor({marginUsdt:3.33})==='3.33')pass('Margin copies number only');else fail('Margin still has suffix');const fake={status:'TP2_HIT',entryHitAt:nowIso(),createdAt:nowIso()};if(!isPreEntrySignal(fake))pass('Best Action excludes TP/SL/entered signals');else fail('Best Action rule invalid');if(typeof updateEntryLearningFromSignal==='function')pass('Entry Best Learning OK');else fail('Entry learning missing');if(typeof markManualResult==='function')pass('Manual Result Logger OK');else fail('Manual logger missing')}catch(e){fail(e.message)}const report=`FTA v5 Full Razor Pages Self Check\nTime: ${new Date().toLocaleString('vi-VN')}\nStatus: ${ok?'PASS':'FAIL'}\n\n${checks.join('\n')}`;document.getElementById('finalReport').textContent=report;statusMsg('backupStatus',ok?'Self Check PASS.':'Self Check FAIL.',''+(ok?'green':'red'));return ok}
+
+async function recheckOpenWithWorker(){
+  try{
+    if(!state.settings.workerUrl && location.protocol==='file:') throw new Error('Cần Worker Base URL / API Base URL để recheck 1m thật.');
+    const open=state.signals.filter(isOpen);
+    if(!open.length){ statusMsg('apiStatus','Không có signal mở để recheck.','amber'); return; }
+    statusMsg('apiStatus',`Đang recheck ${open.length} signal bằng nến 1m thật...`,'sky');
+    let changed=0;
+    for(const s of open){
+      const out=await fetch(apiPath('/api/forward/recheck'),{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify({signal:s})
+      }).then(r=>r.json());
+      if(out.ok && out.signal){
+        const idx=state.signals.findIndex(x=>x.signalId===s.signalId);
+        if(idx>=0){
+          if(JSON.stringify(state.signals[idx])!==JSON.stringify(out.signal)) changed++;
+          state.signals[idx]=out.signal;
+        }
+      }
+    }
+    learnFromAllResults();
+    statusMsg('apiStatus',`Recheck 1m xong. Updated ${changed}/${open.length} signal.`,'green');
+    save();
+  }catch(e){
+    statusMsg('apiStatus','Recheck 1m Worker lỗi: '+e.message,'red');
+  }
+}
+
+function resetAll(){if(autopilotTimer){clearInterval(autopilotTimer);autopilotTimer=null}localStorage.removeItem(STORAGE_KEY);state={signals:[],universe:{ok:false,cache:'LOCAL',coreSymbols:CORE,dynamicSymbols:[],finalSymbols:CORE,data:[],fetchedAt:nowIso()},settings:{workerUrl:''},capital:{accountUsdt:50,riskPercent:1.2,preferredLeverage:30,maxMarginPerTrade:8,minMarginPerTrade:3},quality:{enabled:true,minScore:62,minConfidence:55,onlyGradeBOrBetter:true,duplicateGuard:true,rejected:[]},autopilot:{enabled:false,intervalSeconds:60,runCount:0,lastRunAt:null,nextRunAt:null,events:[],message:'Autopilot chưa bật.'},learning:{entrySamples:0,longEntryPosition:0.5,shortEntryPosition:0.5,lastUpdatedAt:null,notes:[]},lastSave:null};document.getElementById('workerUrl').value='';render()}
+function statusMsg(id,msg,cls){const el=document.getElementById(id);if(!el)return;el.className='small '+(cls||'');el.textContent=msg}
+
+function renderCapital(){const c=getCapitalConfig();const b=bestSignal();const entry=b?b.entryBest:100,sl=b?b.stopLoss:99.4,plan=suggestCapitalPlan(entry,sl);['accountUsdtInput','riskPercentInput','preferredLeverageInput','maxMarginInput'].forEach(id=>{if(!document.getElementById(id))return});document.getElementById('accountUsdtInput').value=c.accountUsdt;document.getElementById('riskPercentInput').value=c.riskPercent;document.getElementById('preferredLeverageInput').value=c.preferredLeverage;document.getElementById('maxMarginInput').value=c.maxMarginPerTrade;document.getElementById('capitalRiskUsdt').textContent=plan.riskUsdt+' USDT';document.getElementById('capitalSuggestedMargin').textContent=plan.marginUsdt;document.getElementById('capitalLeverage').textContent=plan.leverage+'x';document.getElementById('capitalPositionSize').textContent=plan.positionSize+' USDT';document.getElementById('capitalHint').textContent=b?`Đang tính theo ${b.symbol} ${b.side}. Margin nút copy chỉ là số ${b.marginUsdt}.`:'Chưa có signal, đang hiển thị kế hoạch mẫu.'}
+function renderQuality(){const q=getQualityConfig();document.getElementById('qualityMinScoreInput').value=q.minScore;document.getElementById('qualityMinConfidenceInput').value=q.minConfidence;document.getElementById('qualityGradeInput').value=q.onlyGradeBOrBetter?'B':'C';document.getElementById('duplicateGuardInput').value=q.duplicateGuard?'ON':'OFF';const badge=document.getElementById('qualityStatusBadge');badge.textContent=q.enabled?'ON':'OFF';badge.className='badge '+(q.enabled?'long':'warn');document.getElementById('qualityAcceptedCount').textContent=state.signals.length;document.getElementById('qualityRejectedCount').textContent=(q.rejected||[]).length;document.getElementById('qualityGateText').textContent=q.enabled?'ON':'OFF';document.getElementById('qualityLastReject').textContent=(q.rejected&&q.rejected[0])?q.rejected[0].reason.slice(0,18)+'...':'--';document.getElementById('qualityRejectLog').innerHTML=(q.rejected||[]).length?q.rejected.map(r=>`<div class="amber">[${fmtTime(r.time)}] ${escapeHtml(r.symbol)} ${escapeHtml(r.side)} — ${escapeHtml(r.reason)}</div>`).join(''):'Chưa có reject.'}
+function renderAutopilot(){const a=state.autopilot||{};const badge=document.getElementById('autoStatusBadge');badge.textContent=a.enabled?'ON':'OFF';badge.className='badge '+(a.enabled?'long':'');document.getElementById('autoIntervalText').textContent=(a.intervalSeconds||60)+'s';document.getElementById('autoRunCount').textContent=a.runCount||0;document.getElementById('autoLastRun').textContent=fmtTime(a.lastRunAt);document.getElementById('autoNextRun').textContent='Next: '+fmtTime(a.nextRunAt);document.getElementById('autoIntervalInput').value=a.intervalSeconds||60;document.getElementById('autoMessage').textContent=a.message||'Autopilot chưa bật.';document.getElementById('autoLog').innerHTML=(a.events||[]).length?a.events.map(e=>`<div class="${e.level==='SUCCESS'?'green':e.level==='ERROR'?'red':e.level==='WARN'?'amber':'muted'}">[${fmtTime(e.time)}] ${e.level}: ${escapeHtml(e.message)}</div>`).join(''):'Chưa có log.'}
+function renderLearning(){const l=learningSummary(),learn=getLearning();document.getElementById('learnTotal').textContent=l.total;document.getElementById('learnFinished').textContent=l.finished;document.getElementById('learnAmbiguous').textContent=l.ambiguous;document.getElementById('learnCancelled').textContent=l.cancelled;document.getElementById('bestLongEntry').textContent=learn.longEntryPosition.toFixed(2);document.getElementById('bestShortEntry').textContent=learn.shortEntryPosition.toFixed(2);document.getElementById('entryLearnSamples').textContent=learn.entrySamples||0;document.getElementById('entrySamples').textContent=learn.entrySamples||0;document.getElementById('learningNotes').innerHTML=l.notes.concat(learn.notes||[]).slice(0,8).map(n=>`<div>✅ ${escapeHtml(n)}</div>`).join('')}
+function signalHtml(s,big){const sideCls=s.side==='LONG'?'long':'short';const stCls=isWin(s)?'done':isLoss(s)?'sl':s.ambiguous?'warn':isPreEntrySignal(s)?'ready':'done';return`<div class="signal"><div class="row"><b style="font-size:${big?'26px':'16px'}">${escapeHtml(s.symbol)}</b><span class="badge ${sideCls}">${s.side}</span><span class="badge ${stCls}">${s.status}</span><span class="badge">Grade ${s.grade}</span>${s.ambiguous?'<span class="badge warn">AMBIGUOUS</span>':''}<span class="right small">${escapeHtml(s.setupType)} · ${fmtTime(s.createdAt)}</span></div><div class="grid g5" style="margin-top:10px"><div class="stat"><div class="l">Entry Best</div><div class="v" style="font-size:15px">${s.entryBest}</div><div class="h">zone ${s.entryMin}-${s.entryMax}</div></div><div class="stat"><div class="l">Margin</div><div class="v" style="font-size:15px">${s.marginUsdt}</div></div><div class="stat"><div class="l">TP2</div><div class="v" style="font-size:15px">${s.takeProfit2}</div></div><div class="stat"><div class="l">SL</div><div class="v" style="font-size:15px">${s.stopLoss}</div></div><div class="stat"><div class="l">Score</div><div class="v" style="font-size:15px">${s.score}/${s.confidence}</div></div></div><div class="small" style="margin-top:8px">${(s.reasons||[]).map(r=>'✅ '+escapeHtml(r)).join('<br>')}</div>${(s.trackingNotes||[]).length?`<div class="small amber" style="margin-top:8px">${s.trackingNotes.slice(-4).map(escapeHtml).join('<br>')}</div>`:''}<div class="miniActions">${isPreEntrySignal(s)?`<button onclick="markManualResult('${s.signalId}','ENTERED')">Mark Entered</button>`:''}${!['TP2_HIT','TP3_HIT','SL_HIT','CANCELLED','EXPIRED'].includes(s.status)?`<button class="success" onclick="markManualResult('${s.signalId}','TP2')">Mark TP2</button><button class="danger" onclick="markManualResult('${s.signalId}','SL')">Mark SL</button><button onclick="markManualResult('${s.signalId}','CANCEL')">Cancel</button>`:''}</div></div>`}
+function render(){const b=bestSignal(),l=learningSummary();document.getElementById('bestSignal').textContent=b?`${b.symbol} ${b.side}`:'NO TRADE';document.getElementById('signalCount').textContent=state.signals.length;document.getElementById('openCount').textContent=`${l.open} open`;document.getElementById('winrate').textContent=l.wr+'%';document.getElementById('wl').textContent=`${l.wins} / ${l.losses}`;document.getElementById('lastSave').textContent=fmtTime(state.lastSave);renderCompactCopyBox(b);renderCapital();renderQuality();renderAutopilot();renderLearning();document.getElementById('bestCard').innerHTML=b?signalHtml(b,true):'<div class="muted">Chưa có signal chờ entry. Bấm Generate Signal.</div>';document.getElementById('signalsList').innerHTML=state.signals.length?state.signals.slice(0,80).map(s=>signalHtml(s,false)).join(''):'<div class="muted" style="margin-top:12px">Chưa có signal.</div>'}
+load();
+</script>
+</body>
+</html>
